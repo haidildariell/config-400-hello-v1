@@ -17,6 +17,16 @@ def entry_line():
     )
 
 
+def _tidy_single_row(raw_row):
+    """Squeeze stray line breaks and double gaps into one clean row."""
+    swapped = raw_row.replace("\t", " ").replace("\r", " ")
+    fragments = [chunk for chunk in swapped.split("\n") if chunk.strip()]
+    joined = " ".join(fragment.strip() for fragment in fragments)
+    while "  " in joined:
+        joined = joined.replace("  ", " ")
+    return joined.strip()
+
+
 def _write_best_effort(path, text):
     """Write text plus a trailing newline, ignoring any failure."""
     try:
@@ -31,7 +41,7 @@ def _write_best_effort(path, text):
 
 def main():
     _title = TITLE  # "8,412 Users, One Folding Chair"
-    line = entry_line()
+    line = _tidy_single_row(entry_line())
     _write_best_effort("/output/entry.txt", line)
     _write_best_effort("entry.txt", line)
     print(line)
